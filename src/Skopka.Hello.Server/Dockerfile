@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.101@sha256:5504edd1267dd4deab3443f960cfab219249c8bd935fbcc358f1c24aeae23fe0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS build
 ARG RELEASE_VERSION
 WORKDIR /src
 
@@ -26,7 +26,7 @@ RUN dotnet publish src/Skopka.Hello.Server/Skopka.Hello.Server.csproj \
     --output /app/publish \
     ${RELEASE_VERSION:+-p:Version=${RELEASE_VERSION}}
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:ccdca44cd4f256d50187f920dc8ccc2a9ea7a8a4597ac1d51e08fddb2e3b3205 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 RUN mkdir -p /var/lib/skopka-hello/keys \

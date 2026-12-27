@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.1
+
+- Update Skopka.Identity to 0.19.2 and Skopka.Abstraction.OperationResult to 0.2.2. The OIDC and authorization server adapters require Microsoft.Bcl.Cryptography 10.0.16. The server image uses ASP.NET Core 10.0.16.
+- Public APIs, sign-in behavior and stored data formats are unchanged. This patch adds no database migrations.
+
 ## 0.32.0
 
 - Require Skopka.Identity 0.19.1 and apply the `PhoneScopes` migration of 0.19.0 (the Hello server image applies pending Identity migrations at startup). The migration cannot be reverted while two accounts share a number.

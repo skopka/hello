@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.0
+
+- Hosts can opt in to confirmed local email as an alternative to an enabled authenticator when linking an external login. The UI starts with the authenticator and offers a switch on the code form only when both methods are available.
+- Each switch rotates the protected pending ticket. Returning to the original authenticator challenge preserves its expiry and retry budget. Email delivery limits still apply. No database migration or default policy change is required.
+
 ## 0.32.1
 
 - Update Skopka.Identity to 0.19.2 and Skopka.Abstraction.OperationResult to 0.2.2. The OIDC and authorization server adapters require Microsoft.Bcl.Cryptography 10.0.16. The server image uses ASP.NET Core 10.0.16.

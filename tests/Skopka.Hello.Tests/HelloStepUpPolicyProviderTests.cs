@@ -228,6 +228,44 @@ public sealed class HelloStepUpPolicyProviderTests
         Assert.Null(selected.Value.Destination);
     }
 
+    private sealed class LinkPolicy(Guid owner) : IHelloExternalLinkEmailPolicy
+    {
+        public bool Enabled { get; set; } = true;
+
+        public Task<bool> IsAllowedAsync(Guid userId, CancellationToken cancellationToken)
+            => Task.FromResult(Enabled && userId == owner);
+    }
+
+    [Fact]
+    public async Task EmailAlternativeIsOptInForLinkOnlyAndRechecksPermissions()
+    {
+        var userId = Guid.NewGuid();
+        var host = new LinkPolicy(userId);
+        var options = new HelloDeliveryOptions
+        {
+            RequireTotpWhenEnabled = true,
+            VerificationChannel = HelloDeliveryChannel.Email,
+        };
+        var resolver = new HelloStepUpMethodResolver<TestProfile>(
+            options, new UnavailableMessageSender(), new FakeTotpService(userId, enabled: true), host);
+        var policy = new HelloStepUpPolicyProvider<TestProfile>(
+            [new HelloAccountStepUpRequirementProvider<TestProfile>()], resolver);
+        var link = new StepUpAuthorizationContext(userId, HelloAccountSecurity.ExternalLinkAction, "binding");
+        var unlink = new StepUpAuthorizationContext(userId, HelloAccountSecurity.ExternalUnlinkAction, "binding");
+
+        var allowed = await policy.GetRequirementAsync(link, CancellationToken.None);
+        Assert.Equal([VerificationMethods.TimeBasedOneTimePassword, VerificationMethods.OneTimeCode], allowed!.AllowedMethods);
+        var remove = await policy.GetRequirementAsync(unlink, CancellationToken.None);
+        Assert.Equal([VerificationMethods.TimeBasedOneTimePassword], remove!.AllowedMethods);
+        host.Enabled = false;
+        var revoked = await policy.GetRequirementAsync(link, CancellationToken.None);
+        Assert.Equal([VerificationMethods.TimeBasedOneTimePassword], revoked!.AllowedMethods);
+        host.Enabled = true;
+        options.VerificationChannel = HelloDeliveryChannel.Sms;
+        var sms = await policy.GetRequirementAsync(link, CancellationToken.None);
+        Assert.Equal([VerificationMethods.TimeBasedOneTimePassword], sms!.AllowedMethods);
+    }
+
     [Fact]
     public async Task PolicyRequiresAuthenticatorOnlyForUsersWhoEnabledIt()
     {

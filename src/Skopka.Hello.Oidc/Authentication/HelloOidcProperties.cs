@@ -2,6 +2,9 @@ namespace Skopka.Hello.Oidc;
 
 internal static class HelloOidcProperties
 {
+    public const string LinkAuthenticatorId = "hello:oidc:link_authenticator_id";
+    public const string LinkAuthenticatorExpiry = "hello:oidc:link_authenticator_expiry";
+    public const string LinkChannel = "hello:oidc:link_channel";
     public const string Intent = "hello:oidc:intent";
     public const string SiteId = "hello:oidc:site";
     public const string Provider = "hello:oidc:provider";

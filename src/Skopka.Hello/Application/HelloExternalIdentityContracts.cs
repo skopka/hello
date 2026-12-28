@@ -29,10 +29,22 @@ public sealed record HelloExternalRegistrationCommand<TProfile>(
     public HelloRegistrationConsent? RegistrationConsent { get; init; }
 }
 
+/// <summary>Optional scoped host policy for offering email alongside an enabled
+/// authenticator when adding an external sign-in. Omit to keep TOTP mandatory.
+/// Deny privileged accounts. The host must check live permissions for this user.</summary>
+public interface IHelloExternalLinkEmailPolicy
+{
+    Task<bool> IsAllowedAsync(Guid userId, CancellationToken cancellationToken);
+}
+
 public sealed record HelloBeginExternalLoginMutationCommand(
     string AccessToken,
     ExternalLoginKey Login,
-    string? ClientKey);
+    string? ClientKey)
+{
+    /// <summary>Explicit switch during linking only. Null uses the normal step-up policy.</summary>
+    public HelloDeliveryChannel? RequestedLinkChannel { get; init; }
+}
 
 public sealed record HelloCompleteExternalLoginMutationCommand(
     string AccessToken,

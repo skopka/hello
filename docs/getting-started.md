@@ -590,10 +590,10 @@ not locally confirmed. An email matching another account never links it; sign
 in to that account with an existing method and link from
 `{UiPathPrefix}/account/external-logins`. These paths use `/hello` by default.
 
-Link and unlink require a confirmed local contact for the configured delivery
-channel. Hello sends a one-time code through `IHelloAccountMessageSender`,
-binds it to the exact provider identity and action, and refuses to remove the
-final enabled sign-in method. On success,
+Link and unlink use the configured confirmed contact by default. With
+`RequireTotpWhenEnabled=true`, users who enabled an authenticator start with
+TOTP. Hello binds the challenge to the provider identity and action and
+refuses to remove the final enabled sign-in method. On success,
 Identity rotates the security stamp, all old refresh sessions are revoked and
 the current browser receives a new session. Existing stateless bearer access
 tokens remain usable only until their short expiry unless online validation is
@@ -623,6 +623,26 @@ account by following a GET. API clients can submit the link values directly to
 A successful password reset rotates the security stamp. Refresh sessions can no
 longer be used; stateless access tokens remain valid only until their short
 expiry unless online validation is enabled.
+
+## Choose how to confirm an external link
+
+In a host with Hello UI, OIDC, email delivery and `RequireTotpWhenEnabled=true`,
+register your own scoped implementation of `Skopka.Hello.IHelloExternalLinkEmailPolicy`:
+
+```csharp
+builder.Services.AddScoped<IHelloExternalLinkEmailPolicy, ExternalLinkEmailPolicy>();
+```
+
+Implement `Task<bool> IsAllowedAsync(Guid userId, CancellationToken cancellationToken)`
+in the host's `ExternalLinkEmailPolicy`. Read current account permissions and
+return true only for eligible personal users. Deny privileged accounts and
+unknown status. With no policy, the authenticator requirement stays in effect.
+
+After the provider returns, the code form offers a switch only when the account
+has enabled TOTP and confirmed its local email and the email sender is available.
+Choosing email sends a code to that address. The user can return to the
+authenticator without a new provider redirect. Repeated email requests remain
+rate limited. Sign-in, unlinking and other account changes keep their existing rules.
 
 ## Change an authenticated password
 

@@ -1,5 +1,6 @@
 @page
 @model ExternalLoginsModel
+@inject IHelloUiApplication AccountApplication
 @{
     ViewData["Title"] = Text["Account.ExternalSignInMethods"];
 }
@@ -166,6 +167,15 @@
                             : Text["ExternalLogins.RemoveProvider"])
                     </button>
                 </form>
+                @if (Model.PendingOperation == "link" && Model.PendingProvider?.SwitchableLinkChannel is { } channel)
+                {
+                    var label = channel == HelloDeliveryChannel.Email
+                        ? Text["ExternalLogins.UseAuthenticator"].Value
+                        : await Model.EmailLabelAsync(AccountApplication, UiOptions, HttpContext.RequestAborted);
+                    <form method="post" asp-page-handler="SwitchLinkChannel">
+                        <button class="hello-link-button" type="submit">@label</button>
+                    </form>
+                }
             }
 
             <form method="post" asp-page-handler="CancelPending">

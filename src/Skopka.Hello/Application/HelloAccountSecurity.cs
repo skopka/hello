@@ -234,8 +234,14 @@ internal sealed record HelloStepUpMethodSelection(
 internal sealed class HelloStepUpMethodResolver<TProfile>(
     HelloDeliveryOptions options,
     IHelloAccountMessageSender messageSender,
-    IIdentityTotpService<TProfile>? totp = null)
+    IIdentityTotpService<TProfile>? totp = null,
+    IHelloExternalLinkEmailPolicy? linkEmailPolicy = null)
 {
+    public Task<bool> AllowsLinkEmailAsync(Guid userId, CancellationToken cancellationToken)
+        => options.VerificationChannel == HelloDeliveryChannel.Email && linkEmailPolicy is not null
+            ? linkEmailPolicy.IsAllowedAsync(userId, cancellationToken)
+            : Task.FromResult(false);
+
     public async Task<OperationResult<string>> GetRequiredMethodAsync(
         Guid userId,
         CancellationToken cancellationToken)
@@ -465,6 +471,15 @@ internal sealed class HelloStepUpPolicyProvider<TProfile>(
         var method = await methodResolver.GetRequiredMethodAsync(
             context.UserId,
             cancellationToken);
+        // Identity checks this policy both at issue and at authorization. Allow
+        // the additional method only for external linking, never for unlink or MFA changes.
+        if (method.IsSuccess && method.Value == VerificationMethods.TimeBasedOneTimePassword
+            && context.Action == HelloAccountSecurity.ExternalLinkAction
+            && await methodResolver.AllowsLinkEmailAsync(context.UserId, cancellationToken))
+        {
+            return selected with { AllowedMethods = [method.Value, VerificationMethods.OneTimeCode] };
+        }
+
         return method.IsSuccess
             ? selected with
             {

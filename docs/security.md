@@ -210,6 +210,16 @@ challenges additionally bind the delivery channel and a non-reversible fingerpri
 of the confirmed destination. A step-up decision is never carried across the
 provider redirect.
 
+Registering `IHelloExternalLinkEmailPolicy` explicitly allows email as an
+alternative to TOTP for eligible users adding an external login. This allows
+whoever controls an eligible session and mailbox to add a sign-in method
+without the authenticator. Exclude staff and other privileged users. Check
+current authorization on every call, including after challenge issuance.
+Hello uses the local confirmed address only. The UI switches by antiforgery
+POST and rotates the single-use pending ticket. Only the active challenge can
+complete the link. Returning to TOTP retains its expiry and attempt count.
+Unlinking and all other step-up actions keep their normal requirements.
+
 Before unlink, Hello reads the current sign-in-method snapshot and refuses to
 remove the final enabled method. Completion reads a fresh snapshot and uses its
 version for the mutation, so an unrelated profile edit while the OTP is pending

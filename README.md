@@ -34,7 +34,7 @@ Version `0.29.1`: access-link setup now uses the standard Hello form styles and 
 retry guidance. Refresh no longer resubmits the form; expired or replaced
 authenticator setup can be restarted. See [access links](docs/access-links.md).
 
-Documentation: [product overview](https://products.skopka.ru/en/hello/index.html) · [English guide](https://products.skopka.ru/guides/en/hello.html) · [Руководство на русском](https://products.skopka.ru/guides/ru/hello.html) · [API reference](https://products.skopka.ru/api/hello/index.html). Repository guides cover version `0.32.1`. The documentation site is updated separately.
+Documentation: [product overview](https://products.skopka.ru/en/hello/index.html) · [English guide](https://products.skopka.ru/guides/en/hello.html) · [Руководство на русском](https://products.skopka.ru/guides/ru/hello.html) · [API reference](https://products.skopka.ru/api/hello/index.html). Repository guides cover version `0.33.0`. The documentation site is updated separately.
 
 Version `0.25.0` adds optional hints under host-defined account profile
 fields; see [customization](docs/customization.md). It also adds
@@ -431,6 +431,12 @@ users who have enabled it; other users retain the configured email/SMS flow.
 Enrollment, recovery-code display and confirmed removal live on
 `/hello/account/security`. Removing one’s own factor and resetting another
 user’s factor from admin both require step-up and revoke the affected sessions.
+
+In 0.33.0, an embedded host can register a scoped
+[`IHelloExternalLinkEmailPolicy`](docs/getting-started.md#choose-how-to-confirm-an-external-link)
+to offer confirmed local email alongside TOTP for external linking only.
+Without this policy the existing TOTP requirement applies unchanged.
+Keep privileged users on TOTP.
 
 With the default prefix, the ready server exposes:
 

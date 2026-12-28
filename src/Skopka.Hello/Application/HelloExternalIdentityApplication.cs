@@ -240,6 +240,26 @@ internal sealed class HelloExternalIdentityApplication<TProfile>(
                 selected.Errors);
         }
 
+        var canSwitch = false;
+        if (action == HelloAccountSecurity.ExternalLinkAction
+            && selected.Value.Channel == HelloDeliveryChannel.Authenticator
+            && await stepUpMethods.AllowsLinkEmailAsync(user.Id, cancellationToken))
+        {
+            var email = stepUpMethods.Resolve(user, VerificationMethods.OneTimeCode, requireDelivery: true);
+            canSwitch = email.IsSuccess;
+            if (canSwitch && command.RequestedLinkChannel == HelloDeliveryChannel.Email)
+            {
+                selected = email;
+            }
+        }
+
+        if (command.RequestedLinkChannel is { } requested && (!canSwitch || requested != selected.Value.Channel))
+        {
+            return OperationResultFactory.Fail<HelloStepUpChallenge>(
+                new Error(IdentityErrorCodes.VerificationMethodUnavailable,
+                    "The verification method is unavailable.", ErrorType.Validation));
+        }
+
         var issued = await stepUp.BeginAsync(
             new BeginStepUpCommand(
                 user.Id,
@@ -275,7 +295,10 @@ internal sealed class HelloExternalIdentityApplication<TProfile>(
                 new HelloStepUpChallenge(
                     issued.Value.ChallengeId,
                     issued.Value.ExpiresAt,
-                    selected.Value.Channel))
+                    selected.Value.Channel)
+                {
+                    CanSwitchLinkChannel = canSwitch,
+                })
             : OperationResultFactory.Fail<HelloStepUpChallenge>(
                 delivered.Errors);
     }

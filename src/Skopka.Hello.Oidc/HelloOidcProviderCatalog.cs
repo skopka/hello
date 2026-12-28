@@ -2,7 +2,12 @@ namespace Skopka.Hello.Oidc;
 
 public sealed record HelloOidcProvider(
     string Id,
-    string DisplayName);
+    string DisplayName)
+{
+    /// <summary>Active channel for a pending link that supports switching. Null otherwise.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public HelloDeliveryChannel? SwitchableLinkChannel { get; init; }
+}
 
 public interface IHelloOidcProviderCatalog
 {

@@ -252,6 +252,17 @@ internal sealed class HelloUiExternalApplication<TProfile>(
                 state.Errors);
     }
 
+    public async Task<OperationResult<HelloStepUpChallenge>> SwitchLinkChannelAsync(
+        HttpContext httpContext,
+        CancellationToken cancellationToken)
+    {
+        var state = await RequireStateAsync(httpContext);
+        return state.IsSuccess
+            ? await oidc!.SwitchLinkChannelAsync(
+                httpContext, state.Value, requestContext.CreateClientKey(httpContext), cancellationToken)
+            : OperationResultFactory.Fail<HelloStepUpChallenge>(state.Errors);
+    }
+
     public Task<OperationResult<HelloUiSignIn>> CompleteLinkAsync(
         string verificationCode,
         HttpContext httpContext,

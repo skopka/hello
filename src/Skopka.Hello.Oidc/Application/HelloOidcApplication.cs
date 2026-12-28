@@ -490,14 +490,28 @@ internal sealed class HelloOidcApplication<TProfile>(
             localSession,
             cancellationToken);
         return local.IsSuccess
-            ? OperationResultFactory.Success(ToProvider(provider))
+            ? OperationResultFactory.Success(ToProvider(provider) with
+            {
+                SwitchableLinkChannel = read.Value.SwitchableLinkChannel,
+            })
             : Fail<HelloOidcProvider>(local.Errors);
     }
 
-    public async Task<OperationResult<HelloStepUpChallenge>> BeginLinkAsync(
+    public Task<OperationResult<HelloStepUpChallenge>> BeginLinkAsync(
+        HttpContext httpContext, HelloOidcLocalSession localSession,
+        string? clientKey, CancellationToken cancellationToken)
+        => StartLinkAsync(httpContext, localSession, clientKey, false, cancellationToken);
+
+    public Task<OperationResult<HelloStepUpChallenge>> SwitchLinkChannelAsync(
+        HttpContext httpContext, HelloOidcLocalSession localSession,
+        string? clientKey, CancellationToken cancellationToken)
+        => StartLinkAsync(httpContext, localSession, clientKey, true, cancellationToken);
+
+    private async Task<OperationResult<HelloStepUpChallenge>> StartLinkAsync(
         HttpContext httpContext,
         HelloOidcLocalSession localSession,
         string? clientKey,
+        bool switching,
         CancellationToken cancellationToken)
     {
         var read = await tickets.ReadPendingAsync(httpContext);
@@ -534,22 +548,55 @@ internal sealed class HelloOidcApplication<TProfile>(
                 HelloOidcErrors.ProviderAlreadyLinked());
         }
 
-        var begun = await externalIdentity.BeginLinkAsync(
+        if (switching && (ticket.ChallengeId is null || ticket.SwitchableLinkChannel is null))
+        {
+            return Fail<HelloStepUpChallenge>(HelloOidcErrors.PendingIdentityInvalid());
+        }
+
+        // A replaced ticket must not remain usable from another tab, even on a retry.
+        if (!await flows.TryConsumeAsync(ticket.FlowId, ticket.ExpiresAt, cancellationToken))
+        {
+            return Fail<HelloStepUpChallenge>(HelloOidcErrors.PendingIdentityInvalid());
+        }
+
+        // Going back must not issue another TOTP challenge during Identity's resend
+        // cooldown. Resume only this flow's original challenge, without extending its
+        // lifetime or attempt budget. Authorization still checks the current policy.
+        var resume = switching && ticket.SwitchableLinkChannel == HelloDeliveryChannel.Email
+            && ticket.LinkAuthenticator?.ExpiresAt > DateTimeOffset.UtcNow;
+        var begun = resume
+            ? OperationResultFactory.Success(ticket.LinkAuthenticator!)
+            : await externalIdentity.BeginLinkAsync(
             new HelloBeginExternalLoginMutationCommand(
                 localSession.AccessToken,
                 ticket.Login,
-                clientKey),
+                clientKey)
+            {
+                RequestedLinkChannel = !switching ? null
+                    : ticket.SwitchableLinkChannel == HelloDeliveryChannel.Email
+                        ? HelloDeliveryChannel.Authenticator
+                        : HelloDeliveryChannel.Email,
+            },
             cancellationToken);
         if (!begun.IsSuccess)
         {
+            if (!await HelloOidcTicketService.RotatePendingAsync(httpContext, ticket))
+            {
+                await HelloOidcTicketService.DeletePendingAsync(httpContext);
+            }
+
             return Fail<HelloStepUpChallenge>(begun.Errors);
         }
 
-        if (!await HelloOidcTicketService.WritePendingAsync(
+        if (!await HelloOidcTicketService.RotatePendingAsync(
             httpContext,
             ticket with
             {
                 ChallengeId = begun.Value.ChallengeId,
+                SwitchableLinkChannel = begun.Value.CanSwitchLinkChannel ? begun.Value.DeliveryChannel : null,
+                LinkAuthenticator = !begun.Value.CanSwitchLinkChannel ? null
+                    : begun.Value.DeliveryChannel == HelloDeliveryChannel.Authenticator ? begun.Value
+                    : ticket.LinkAuthenticator,
             }))
         {
             await HelloOidcTicketService.DeletePendingAsync(httpContext);

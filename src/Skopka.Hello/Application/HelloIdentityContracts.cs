@@ -126,7 +126,12 @@ public sealed record HelloCompleteAccountDeletionCommand(
 public sealed record HelloStepUpChallenge(
     Guid ChallengeId,
     DateTimeOffset ExpiresAt,
-    HelloDeliveryChannel DeliveryChannel);
+    HelloDeliveryChannel DeliveryChannel)
+{
+    /// <summary>Both confirmed email and TOTP are available for this external link.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool CanSwitchLinkChannel { get; init; }
+}
 
 public sealed record HelloAccount<TProfile>(
     Guid Id,

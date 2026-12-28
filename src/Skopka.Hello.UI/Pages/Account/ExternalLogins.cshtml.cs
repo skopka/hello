@@ -127,7 +127,14 @@ public sealed class ExternalLoginsModel(
             challenge.Value.AuthenticationScheme);
     }
 
-    public async Task<IActionResult> OnPostRequestLinkCodeAsync(
+    public Task<IActionResult> OnPostRequestLinkCodeAsync(CancellationToken cancellationToken)
+        => RequestLinkCodeAsync(false, cancellationToken);
+
+    public Task<IActionResult> OnPostSwitchLinkChannelAsync(CancellationToken cancellationToken)
+        => RequestLinkCodeAsync(true, cancellationToken);
+
+    private async Task<IActionResult> RequestLinkCodeAsync(
+        bool switching,
         CancellationToken cancellationToken)
     {
         PrepareMutation("link");
@@ -139,9 +146,9 @@ public sealed class ExternalLoginsModel(
             return Page();
         }
 
-        var result = await application.BeginLinkAsync(
-            HttpContext,
-            cancellationToken);
+        var result = switching
+            ? await application.SwitchLinkChannelAsync(HttpContext, cancellationToken)
+            : await application.BeginLinkAsync(HttpContext, cancellationToken);
         if (!result.IsSuccess)
         {
             HelloUiModelState.AddErrors(ModelState, result.Errors, text);
@@ -392,11 +399,39 @@ public sealed class ExternalLoginsModel(
         {
             PendingProvider = result.Value;
             PendingOperation = "link";
+            if (result.Value.SwitchableLinkChannel is { } channel)
+            {
+                // A stale tab or edited query string must not select the active channel.
+                CodeRequested = true;
+                VerificationChannel = Input.DeliveryChannel = channel;
+                ModelState.Remove("Input.DeliveryChannel");
+            }
         }
         else
         {
             HelloUiModelState.AddErrors(ModelState, result.Errors, text);
         }
+    }
+
+    internal async Task<string> EmailLabelAsync(
+        IHelloUiApplication accountApplication, SkopkaHelloUiOptions options, CancellationToken cancellationToken)
+    {
+        if (HelloUiAccountOptions.IsVisible(options.Account.Email))
+        {
+            var account = await accountApplication.GetAccountAsync(HttpContext, cancellationToken);
+            if (account.IsSuccess && account.Value is { EmailConfirmed: true, Email: { } email }
+                && (!account.Value.Access.TryGetValue(HelloAccountArea.Email, out var access) || access.Visible))
+            {
+                var at = email.LastIndexOf('@');
+                if (at > 0)
+                {
+                    var masked = System.Globalization.StringInfo.GetNextTextElement(email) + "***" + email[at..];
+                    return text["ExternalLogins.UseEmailAddress", masked].Value;
+                }
+            }
+        }
+
+        return text["ExternalLogins.UseEmail"].Value;
     }
 
     public sealed class CodeInput

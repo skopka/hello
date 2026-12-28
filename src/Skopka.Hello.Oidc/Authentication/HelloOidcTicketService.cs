@@ -19,7 +19,11 @@ internal sealed record HelloOidcTicket(
     Guid? SessionId,
     Guid? ChallengeId,
     DateTimeOffset ExpiresAt,
-    string? TotpActionTicket = null);
+    string? TotpActionTicket = null)
+{
+    public HelloDeliveryChannel? SwitchableLinkChannel { get; init; }
+    public HelloStepUpChallenge? LinkAuthenticator { get; init; }
+}
 
 internal sealed record HelloOidcLinkRequest(
     Guid FlowId,
@@ -245,6 +249,17 @@ internal sealed class HelloOidcTicketService(
                 sessionId.ToString("D");
         }
 
+        if (ticket.LinkAuthenticator is { } authenticator)
+        {
+            properties.Items[HelloOidcProperties.LinkAuthenticatorId] = authenticator.ChallengeId.ToString("D");
+            properties.Items[HelloOidcProperties.LinkAuthenticatorExpiry] = authenticator.ExpiresAt.ToString("O");
+        }
+
+        if (ticket.SwitchableLinkChannel is { } channel)
+        {
+            properties.Items[HelloOidcProperties.LinkChannel] = channel.ToString();
+        }
+
         if (ticket.ChallengeId is { } challengeId)
         {
             properties.Items[HelloOidcProperties.ChallengeId] =
@@ -385,7 +400,23 @@ internal sealed class HelloOidcTicketService(
             ParseGuid(properties, HelloOidcProperties.SessionId),
             ParseGuid(properties, HelloOidcProperties.ChallengeId),
             expiresUtc,
-            properties.TryGetValue(HelloOidcProperties.TotpActionTicket, out var actionTicket) ? actionTicket : null);
+            properties.TryGetValue(HelloOidcProperties.TotpActionTicket, out var actionTicket) ? actionTicket : null)
+        {
+            LinkAuthenticator = ParseGuid(properties, HelloOidcProperties.LinkAuthenticatorId) is { } id
+                && properties.TryGetValue(HelloOidcProperties.LinkAuthenticatorExpiry, out var expiry)
+                && DateTimeOffset.TryParseExact(expiry, "O", System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var until)
+                    ? new HelloStepUpChallenge(id, until, HelloDeliveryChannel.Authenticator) { CanSwitchLinkChannel = true }
+                    : null,
+            SwitchableLinkChannel = properties.TryGetValue(HelloOidcProperties.LinkChannel, out var channel)
+                ? channel switch
+                {
+                    nameof(HelloDeliveryChannel.Email) => HelloDeliveryChannel.Email,
+                    nameof(HelloDeliveryChannel.Authenticator) => HelloDeliveryChannel.Authenticator,
+                    _ => null,
+                }
+                : null,
+        };
 
         return OperationResultFactory.Success(ticket);
     }

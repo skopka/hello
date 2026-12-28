@@ -75,6 +75,15 @@ public interface IHelloUiExternalApplication
         HttpContext httpContext,
         CancellationToken cancellationToken);
 
+    /// <summary>Replaces the pending external link challenge with the other allowed
+    /// method. The protected pending ticket determines the target.</summary>
+    Task<OperationResult<HelloStepUpChallenge>> SwitchLinkChannelAsync(
+        HttpContext httpContext,
+        CancellationToken cancellationToken)
+        => Task.FromResult(OperationResultFactory.Fail<HelloStepUpChallenge>(
+            new Error("hello.oidc.link_switch_unavailable",
+                "Switching verification methods is unavailable.", ErrorType.Validation)));
+
     Task<OperationResult<HelloUiSignIn>> CompleteLinkAsync(
         string verificationCode,
         HttpContext httpContext,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.1
+
+- Release the packages under the MIT License. Earlier releases retain their original terms. Use Skopka.Identity 0.19.3 and Skopka.Abstraction.OperationResult 0.3.2. Third-party components retain their own licenses.
+- No changes to public APIs or data formats.
+
 ## 0.33.0
 
 - Hosts can opt in to confirmed local email as an alternative to an enabled authenticator when linking an external login. The UI starts with the authenticator and offers a switch on the code form only when both methods are available.

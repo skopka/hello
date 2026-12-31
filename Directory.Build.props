@@ -9,12 +9,12 @@
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
 
-    <VersionPrefix>0.33.0</VersionPrefix>
+    <VersionPrefix>0.33.1</VersionPrefix>
     <Authors>Skopka contributors</Authors>
     <Company>Skopka</Company>
     <Product>Skopka.Hello</Product>
     <Copyright>Copyright (c) Skopka contributors</Copyright>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://products.skopka.ru/hello/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>identity;authentication;aspnetcore;security;skopka</PackageTags>

@@ -144,7 +144,7 @@ Read the local `AGENTS.md` before editing any module.
 - All async APIs accept `CancellationToken`.
 - Never expose EF entities, security stamps, passwords or refresh tokens.
 - Do not log credentials, JWTs, refresh/action/provider tokens or OTPs.
-- Preserve Apache-2.0 package metadata.
+- Preserve MIT package metadata.
 
 ## Verification
 

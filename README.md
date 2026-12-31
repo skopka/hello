@@ -1,9 +1,11 @@
 # Skopka.Hello
 
-**Security update for 0.32.1.** This version uses Skopka.Identity 0.19.2 and Skopka.Abstraction.OperationResult 0.2.2. The OIDC and authorization server adapters require Microsoft.Bcl.Cryptography 10.0.16. Existing sessions and token formats remain compatible. Use .NET SDK 10.0.116 or a compatible .NET 10 SDK and runtime 10.0.16 or later in the 10.0 line.
+**0.33.1** is distributed under the [MIT License](https://github.com/skopka/hello/blob/v0.33.1/LICENSE). Include the copyright and permission notice when redistributing the code. Earlier releases retain their original licenses.
+
+Use Skopka.Identity 0.19.3 and Skopka.Abstraction.OperationResult 0.3.2. Third-party components retain their own licenses. The OIDC and authorization server adapters require Microsoft.Bcl.Cryptography 10.0.16. Existing sessions and token formats remain compatible. Use .NET SDK 10.0.116 or a compatible .NET 10 SDK and runtime 10.0.16 or later in the 10.0 line.
 
 [![CI](https://github.com/skopka/hello/actions/workflows/ci.yml/badge.svg)](https://github.com/skopka/hello/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/skopka/hello/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/skopka/hello/blob/v0.33.1/LICENSE)
 
 Skopka.Hello is an open-source ASP.NET Core host layer for
 [Skopka.Identity](https://github.com/skopka/identity). It supplies HTTP
@@ -34,7 +36,7 @@ Version `0.29.1`: access-link setup now uses the standard Hello form styles and 
 retry guidance. Refresh no longer resubmits the form; expired or replaced
 authenticator setup can be restarted. See [access links](docs/access-links.md).
 
-Documentation: [product overview](https://products.skopka.ru/en/hello/index.html) · [English guide](https://products.skopka.ru/guides/en/hello.html) · [Руководство на русском](https://products.skopka.ru/guides/ru/hello.html) · [API reference](https://products.skopka.ru/api/hello/index.html). Repository guides cover version `0.33.0`. The documentation site is updated separately.
+Documentation: [product overview](https://products.skopka.ru/en/hello/index.html) · [English guide](https://products.skopka.ru/guides/en/hello.html) · [Руководство на русском](https://products.skopka.ru/guides/ru/hello.html) · [API reference](https://products.skopka.ru/api/hello/index.html). Repository guides cover version `0.33.1`. The documentation site is updated separately.
 
 Version `0.25.0` adds optional hints under host-defined account profile
 fields; see [customization](docs/customization.md). It also adds
@@ -509,7 +511,7 @@ PostgreSQL container.
 ## License and security
 
 Licensed under the
-[Apache License 2.0](https://github.com/skopka/hello/blob/main/LICENSE). The
+[MIT License](https://github.com/skopka/hello/blob/v0.33.1/LICENSE). The
 software is provided on an “AS IS” basis, without warranties or conditions of
 any kind.
 

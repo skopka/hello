@@ -1,5 +1,8 @@
 # Skopka.Hello
 
+Security patch 0.24.2 uses Skopka.Identity 0.16.1 and Microsoft.Bcl.Cryptography 10.0.16.
+Use the .NET 10.0.16 runtime or a later .NET 10 servicing release.
+
 [![CI](https://github.com/skopka/hello/actions/workflows/ci.yml/badge.svg)](https://github.com/skopka/hello/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/skopka/hello/blob/main/LICENSE)
 
@@ -10,7 +13,7 @@ provider integration, host composition and policy-separated administration.
 Identity users, credentials, roles, external logins,
 verification and refresh-session state stay in Skopka.Identity.
 
-The current `0.24.1` vertical slice contains:
+The current `0.24.2` vertical slice contains:
 
 - atomic password registration;
 - passwordless SMS sign-in and atomic registration by verified phone;

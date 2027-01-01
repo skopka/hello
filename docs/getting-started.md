@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET SDK 10.0.101 or a compatible patch;
+- .NET SDK 10.0.116 or a compatible patch;
 - PostgreSQL;
 - Docker Engine for integration tests;
 - published Skopka.Identity `0.15.0` packages for the phone OTP release.

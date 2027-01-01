@@ -525,3 +525,7 @@
     flex: 0 0 auto;
   }
 }
+
+#admin-feedback {
+  --sk-feedback-layer: 1080;
+}

@@ -18,6 +18,8 @@
     "Admin.Common.ActionCompleted": "Действие «{0}» выполнено.",
     "Admin.Common.Version": "Версия {0}",
     "Admin.Common.NextPage": "Следующая страница",
+    "Admin.Common.Saving": "Отправляем…",
+    "Admin.Common.CheckForm": "Проверьте ошибки в форме.",
     "Admin.Common.Close": "Закрыть",
     "Admin.Common.Manage": "Управление",
     "Admin.Roles.PageTitle": "Администрирование ролей",

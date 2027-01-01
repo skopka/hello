@@ -18,6 +18,8 @@
     "Admin.Common.ActionCompleted": "{0} completed.",
     "Admin.Common.Version": "Version {0}",
     "Admin.Common.NextPage": "Next page",
+    "Admin.Common.Saving": "Submitting…",
+    "Admin.Common.CheckForm": "Check the form for errors.",
     "Admin.Common.Close": "Close",
     "Admin.Common.Manage": "Manage",
     "Admin.Roles.PageTitle": "Role administration",

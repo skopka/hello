@@ -2,7 +2,7 @@
 @* A one-time success message and a result explained from the current state. *@
 @if (!string.IsNullOrWhiteSpace(Model.Status))
 {
-    <div class="alert alert-success shadow-sm" role="status">
+    <div class="alert alert-success shadow-sm" data-admin-success role="status">
         @Model.Status
     </div>
 }

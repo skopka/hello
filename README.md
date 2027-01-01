@@ -1,5 +1,7 @@
 # Skopka.Hello
 
+The current administration UI uses [Skopka.Abstraction.Feedback.Web 0.3.2](docs/administration.md#operation-feedback).
+
 **0.33.1** is distributed under the [MIT License](https://github.com/skopka/hello/blob/v0.33.1/LICENSE). Include the copyright and permission notice when redistributing the code. Earlier releases retain their original licenses.
 
 Use Skopka.Identity 0.19.3 and Skopka.Abstraction.OperationResult 0.3.2. Third-party components retain their own licenses. The OIDC and authorization server adapters require Microsoft.Bcl.Cryptography 10.0.16. Existing sessions and token formats remain compatible. Use .NET SDK 10.0.116 or a compatible .NET 10 SDK and runtime 10.0.16 or later in the 10.0 line.

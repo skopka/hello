@@ -27,6 +27,11 @@
                   + HelloAdminDefaults.BuiltInStylesheetPath)"
               asp-append-version="true" />
     }
+    @if (UiOptions.BuiltInStylesEnabled)
+    {
+        <link rel="stylesheet" href="~/_content/Skopka.Abstraction.Feedback.Web/feedback.css"
+              asp-append-version="true" />
+    }
     @if (UiOptions.CustomCssFilePath is not null)
     {
         <link rel="stylesheet"
@@ -150,6 +155,11 @@
             asp-append-version="true"></script>
     <script src="@(Context.Request.PathBase
         + HelloAdminDefaults.AdminScriptPath)"
+            asp-append-version="true"></script>
+    <div id="admin-feedback" data-close="@Text["Admin.Common.Close"]"
+         data-saving="@Text["Admin.Common.Saving"]"
+         data-failed="@Text["Admin.Common.CheckForm"]"></div>
+    <script type="module" src="~/_content/Skopka.Hello.Admin/js/admin-feedback.js"
             asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -16,7 +16,7 @@
 </header>
 <div asp-validation-summary="All" class="alert alert-danger admin-validation" role="alert">
                     </div>
-@if (Model.StatusMessage is not null) { <div class="alert alert-success" role="status">@Model.StatusMessage</div> }
+@if (Model.StatusMessage is not null) { <div class="alert alert-success" data-admin-success role="status">@Model.StatusMessage</div> }
 @if (Model.Secret is not null) { <div class="alert alert-warning" role="status">
                     <strong>@Text["Admin.Clients.SecretOnce"]</strong>
                     <pre>@Model.Secret</pre>

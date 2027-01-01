@@ -78,7 +78,7 @@ public sealed class AdminDialogBrowserTests(BrowserFixture browser) : IClassFixt
         Assert.NotNull(host.VerificationCode);
         await pending.Locator("[name='verificationCode']").FillAsync(host.VerificationCode!);
         await pending.Locator("button[type='submit']").ClickAsync();
-        await Assertions.Expect(page.Locator("[role='status']")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".sk-feedback--success[role='status']")).ToBeVisibleAsync();
         await page.GotoAsync(new Uri(host.Origin, "/hello/admin/roles").ToString());
         var roleRow = page.Locator(".admin-list-row").Filter(new() { HasText = "browser-reviewer" });
         await Assertions.Expect(roleRow).ToHaveCountAsync(1);

@@ -22,6 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("submit", event => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "post") return;
+  // Keep the original fallback for dynamically added forms and hosts without modules.
+  if (form.hasAttribute("data-feedback-guard") || event.defaultPrevented) return;
   if (form.dataset.adminSubmitting === "true") {
     event.preventDefault();
     return;

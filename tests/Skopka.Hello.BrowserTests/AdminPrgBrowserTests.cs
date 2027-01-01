@@ -165,6 +165,7 @@ public sealed class AdminPrgBrowserTests(BrowserFixture browser) : IClassFixture
         Assert.Equal(2, completions);
         Assert.True(await host.TargetHasRoleAsync());
         await Assertions.Expect(dialog.Locator(".alert-success[role='status']")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".sk-feedback--success")).ToBeVisibleAsync();
         await Assertions.Expect(dialog.Locator(".admin-role-membership-list")).ToContainTextAsync("browser-reviewer");
         await Assertions.Expect(page.Locator(AdminErrors)).ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator("[data-bs-target='#admin-pending-role-dialog']")).ToHaveCountAsync(0);
@@ -253,6 +254,16 @@ public sealed class AdminPrgBrowserTests(BrowserFixture browser) : IClassFixture
 
         await Assertions.Expect(dialog).ToBeVisibleAsync();
         await Assertions.Expect(dialog.Locator(".alert-success[role='status']")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".sk-feedback--success")).ToBeVisibleAsync();
+        if (Environment.GetEnvironmentVariable("HELLO_ADMIN_TEST_SCREENSHOTS") is { Length: > 0 } directory)
+        {
+            Directory.CreateDirectory(directory);
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(directory, "role-saved.png"),
+                Animations = ScreenshotAnimations.Disabled
+            });
+        }
         var member = dialog.Locator($"[data-admin-member='{host.TargetId}']");
         await Assertions.Expect(member).ToContainTextAsync("browser-target");
         await Assertions.Expect(member.Locator("[data-admin-badge], .admin-user-badge")).ToContainTextAsync("Staff");

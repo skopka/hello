@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Skopka.Abstraction.Feedback.Web" />
     <ProjectReference Include="..\Skopka.Hello\Skopka.Hello.csproj" />
     <ProjectReference Include="..\Skopka.Hello.AuthorizationServer\Skopka.Hello.AuthorizationServer.csproj" />
     <ProjectReference Include="..\Skopka.Hello.Endpoints\Skopka.Hello.Endpoints.csproj" />

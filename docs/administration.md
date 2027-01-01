@@ -405,3 +405,9 @@ Admin user deletion, like self-service deletion, emits Identity's
 `identity.user.deleted` through the same sink. `SubjectUserId` identifies the
 deleted account, `ActorUserId` identifies the administrator when request
 context is available, and `DeliveryStage` is `AfterIdentityCommit`.
+
+## Operation feedback
+
+The default layout loads the local Feedback.Web 0.3.2 module and stylesheet through Razor static web assets. Keep `/_content/Skopka.Abstraction.Feedback.Web/` available below the application path base. If built-in CSS is disabled, provide styles for the feedback host in the custom stylesheet.
+
+The module guards POST forms while the request is pending. A successful response enhances only explicitly marked one-time results. Dialog confirmations stay in the active dialog. Validation details, one-time secrets and persistent outcomes stay in the server-rendered page. When JavaScript is unavailable the original confirmation, validation and server-side replay protection still apply.
